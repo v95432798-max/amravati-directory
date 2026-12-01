@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amravati Stay &amp; Dine Directory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --primary: #d97706;
+      --primary-hover: #b45309;
+      --primary-soft: #fef3c7;
+      --border: #e2e8f0;
+      --safe-bg: #f0fdf4;
+      --safe-border: #bbf7d0;
+      --safe-text: #166534;
+      --raid-bg: #fff7ed;
+      --raid-border: #fdba74;
+      --raid-text: #9a3412;
+      --emergency-bg: #fef2f2;
+      --emergency-border: #fecaca;
+      --emergency-text: #991b1b;
+      --incomplete-bg: #eff6ff;
+      --incomplete-border: #bfdbfe;
+      --incomplete-text: #1e40af;
+      --review-bg: #f8fafc;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 64px 0 56px;
+      margin-bottom: 36px;
+      border-bottom: 4px solid var(--primary);
+    }
+
+    header h1 {
+      font-size: clamp(1.85rem, 4vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 12px;
+    }
+
+    header p {
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      max-width: 640px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .filters input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .filters label {
+      cursor: pointer;
+      padding: 10px 22px;
+      border-radius: 9999px;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.925rem;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .filters label:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .filters input[type="radio"]:checked + label {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+    }
+
+    main:has(#f-restaurant:checked) .item:not([data-type="restaurant"]),
+    main:has(#f-hotel:checked) .item:not([data-type="hotel"]),
+    main:has(#f-inn:checked) .item:not([data-type="inn"]),
+    main:has(#f-raids:checked) .item:not([data-raid="true"]),
+    main:has(#f-emergency:checked) .item:not([data-type="emergency"]),
+    main:has(#f-incomplete:checked) .item:not([data-type="incomplete"]) {
+      display: none;
+    }
+
+    .list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 28px;
+      margin-bottom: 64px;
+    }
+
+    .item {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .item:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .item.emergency-card {
+      border-color: var(--emergency-border);
+      background: linear-gradient(180deg, #fffafa 0%, #ffffff 100%);
+    }
+
+    .item.incomplete-card {
+      border-color: var(--incomplete-border);
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+    }
+
+    .thumb {
+      width: 100%;
+      height: 215px;
+      background-color: #e2e8f0;
+      background-image: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      position: relative;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .item > div:last-child {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .type {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary-hover);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .emergency-card .type {
+      color: var(--emergency-text);
+      background: var(--emergency-bg);
+      border: 1px solid var(--emergency-border);
+    }
+
+    .incomplete-card .type {
+      color: var(--incomplete-text);
+      background: var(--incomplete-bg);
+      border: 1px solid var(--incomplete-border);
+    }
+
+    .item h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .meta {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .item p.desc {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .review-box {
+      background: var(--review-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .review-box h3 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .review-box p {
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+
+    .raid-note {
+      display: block;
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--safe-bg);
+      border: 1px solid var(--safe-border);
+      color: var(--safe-text);
+      font-weight: 500;
+    }
+
+    .raid-alert {
+      display: block;
+      font-size: 0.8rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--raid-bg);
+      border: 1px solid var(--raid-border);
+      color: var(--raid-text);
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .details {
+      list-style: none;
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .details strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .details a {
+      color: var(--primary-hover);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .emergency-card .details a {
+      color: var(--emergency-text);
+    }
+
+    .incomplete-card .details a {
+      color: var(--incomplete-text);
+    }
+
+    .details a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 32px 0;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--text-light);
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 44px 0 36px;
+      }
+
+      .list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Amravati Stay &amp; Dine Directory</h1>
+    <p>Restaurants, hotels, inns, past FDA enforcement notes, and essential emergency contacts in Amravati.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="filters" role="group" aria-label="Filter by category">
+    <input type="radio" name="f" id="f-all" checked>
+    <label for="f-all">All</label>
+
+    <input type="radio" name="f" id="f-restaurant">
+    <label for="f-restaurant">Restaurants</label>
+
+    <input type="radio" name="f" id="f-hotel">
+    <label for="f-hotel">Hotels</label>
+
+    <input type="radio" name="f" id="f-inn">
+    <label for="f-inn">Inns</label>
+
+    <input type="radio" name="f" id="f-raids">
+    <label for="f-raids">Past FDA Raids</label>
+
+    <input type="radio" name="f" id="f-emergency">
+    <label for="f-emergency">Emergency &amp; Helplines</label>
+
+  </div>
+
+  <div class="list">
+
+    <!-- RESTAURANTS -->
+
+    <article class="item" data-type="restaurant">
+      <div class="thumb">
+        <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='55%25' stop-color='%231e1b4b'/%3E%3Cstop offset='100%25' stop-color='%23b45309'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='450' fill='url(%23g1)'/%3E%3Ccircle cx='650' cy='95' r='36' fill='%23fde68a' opacity='0.85'/%3E%3Crect x='90' y='250' width='620' height='140' rx='12' fill='%230f172a' opacity='0.55'/%3E%3Cpath d='M250 165 h70 l-35 45 z M285 210 v45 M262 255 h46' stroke='%23fbbf24' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ctext x='400' y='315' font-family='Inter,Arial,sans-serif' font-size='30' font-weight='700' fill='%23ffffff' text-anchor='middle'%3ELevitate 9 Sky Lounge%3C/text%3E%3Ctext x='400' y='352' font-family='Inter,Arial,sans-serif' font-size='17' fill='%23fde68a' text-anchor='middle'%3ERooftop Fine Dine %26amp%3B Bar %C2%B7 Camp Road%3C/text%3E%3C/svg%3E" alt="Levitate 9 Fine Dine &amp; Sky Lounge" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Restaurant &middot; Premium</span>
+        <h2>Levitate 9 Fine Dine &amp; Sky Lounge</h2>
+        <p class="meta">6th &amp; 7th Floor, Daga Plazzo, SRPF Camp Road, opposite D-Mart, Paranjpe Colony, Amravati 444602</p>
+        <p class="desc">Rooftop fine dining and sky lounge with a bar, set on the top floors of a Camp Road building. Opens at 12:00.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google / Web Notes:</strong> Mixed feedback—some Google reviewers praise the rooftop ambience, photography spots, and polite staff, while others criticize food quality, service, and pricing relative to fine-dine expectations. Exact aggregate Google score not listed in search snippets.</p>
+          <span class="raid-note">Food Dept / FDA Raid: No public raid report found for this venue.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Type:</strong> Fine dine, sky lounge and bar</li>
+          <li><strong>Open:</strong> From 12:00</li>
+          <li><strong>Phone:</strong> <a href="tel:+919992049993">+91 99920 49993</a></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="item" data-type="restaurant">
+      <div class="thumb">
+        <img src="https://rukmini-ct.flixcart.com/w_2048%2Cf_auto%2Cq_auto/ct-hotel-images/places/hotels/cms/4491/4491750/images/image_4491750_b4f0f7e6-c242-423d-9e74-920d3de372ed.jpg" alt="The Grand Mehfil" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Restaurant &middot; Premium</span>
+        <h2>The Grand Mehfil</h2>
+        <p class="meta">Hotel Grand Mehfil, Maltekdi, Amravati 444606 &middot; Rating 3.9 / 5 (706 reviews)</p>
+        <p class="desc">Hotel restaurant with a reputation for good ambience and both veg and non-veg dishes. Reviewers mention slow service at times.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google / Guest Notes:</strong> Hotel Grand Mehfil holds a <strong>4.2 / 5</strong> rating on Google (6.3K reviews), with guests noting good ambience, breakfast, and dining alongside occasional remarks on delayed service or pricing.</p>
+          <span class="raid-note">Food Dept / FDA Raid: No public raid report found for this venue.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Cuisine:</strong> Multi-cuisine, Chinese, fast food</li>
+          <li><strong>Phone:</strong> <a href="tel:+919765916688">+91 97659 16688</a></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="item" data-type="restaurant">
+      <div class="thumb">
+        <img src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/02/d6/4d/gallery.jpg?h=400&s=1&w=600" alt="Taste Of South" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Restaurant &middot; Mid-range</span>
+        <h2>Taste Of South</h2>
+        <p class="meta">Rachna Residency, SRPF Camp Road, near Circuit House, Amravati 444602 (also listed at Empire Mall, 4th Floor, 444605)</p>
+        <p class="desc">South Indian restaurant listed at two Amravati addresses, so confirm which branch you want to feature.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google / Web Notes:</strong> Exact aggregate Google rating was not returned in search snippets; broader directory reviews note tasty South Indian and vegetarian options for some diners alongside complaints about slow service or consistency.</p>
+          <span class="raid-note">Food Dept / FDA Raid: No public raid report found for this venue.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Cuisine:</strong> South Indian</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="item" data-type="restaurant">
+      <div class="thumb">
+        <img src="https://b.zmtcdn.com/data/pictures/6/18875436/7be116701162ba8bec3fbe1f4597829a.jpg?crop=750%3A500%3B%2A%2C%2A&fit=around%7C750%3A500" alt="Raai Jeera Pure Veg Restaurant" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Restaurant &middot; Mid-range</span>
+        <h2>Raai Jeera Pure Veg Restaurant</h2>
+        <p class="meta">Opposite Rajapeth Police Station, Badnera Road, Amravati 444605</p>
+        <p class="desc">Pure vegetarian family restaurant on Badnera Road.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google Notes:</strong> Public Google review snippets for this specific listing were not returned in search results; verify current ratings directly on Google Maps.</p>
+          <span class="raid-note">Food Dept / FDA Raid: No public raid report found for this venue.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Cuisine:</strong> Pure vegetarian</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="item" data-type="restaurant">
+      <div class="thumb">
+        <img src="https://b.zmtcdn.com/data/pictures/1/18834861/73283230ad83d156768b55f6ef15cd97.jpg?crop=960%3A500%3B%2A%2C%2A&fit=around%7C960%3A500" alt="New Eagle Restaurant" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Restaurant &middot; Budget</span>
+        <h2>New Eagle Restaurant</h2>
+        <p class="meta">Railway Station Chowk, Amravati 444601</p>
+        <p class="desc">Long-standing eatery near the railway station, handy for travellers. Also appears on Swiggy as a popular Amravati restaurant.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google / Web Notes:</strong> Exact aggregate Google rating was not returned in search snippets; regular patrons praise its long-standing presence and portions near the station, while some recent diner comments mention uneven taste or delivery/portion changes.</p>
+          <span class="raid-note">Food Dept / FDA Raid: No public raid report found for this venue.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Area:</strong> Railway Station Chowk</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="item" data-type="restaurant">
+      <div class="thumb">
+        <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Cdefs%3E%3ClinearGradient id='g2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2378350f'/%3E%3Cstop offset='55%25' stop-color='%23d97706'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='450' fill='url(%23g2)'/%3E%3Ccircle cx='400' cy='155' r='54' fill='none' stroke='%23fef3c7' stroke-width='5'/%3E%3Ccircle cx='400' cy='155' r='36' fill='none' stroke='%23fef3c7' stroke-width='3' stroke-dasharray='8 6'/%3E%3Crect x='110' y='245' width='580' height='135' rx='12' fill='%23451a03' opacity='0.5'/%3E%3Ctext x='400' y='308' font-family='Inter,Arial,sans-serif' font-size='30' font-weight='700' fill='%23ffffff' text-anchor='middle'%3ENeelam Food Junction%3C/text%3E%3Ctext x='400' y='345' font-family='Inter,Arial,sans-serif' font-size='17' fill='%23fef3c7' text-anchor='middle'%3ECasual Dining %C2%B7 Rajkamal Square%3C/text%3E%3C/svg%3E" alt="Neelam Food Junction" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Restaurant &middot; Budget</span>
+        <h2>Neelam Food Junction</h2>
+        <p class="meta">Bhiwapurkar Complex, Rajlaxmi Theatre, Rajkamal Square, Amravati 444601</p>
+        <p class="desc">Casual food spot in the Rajkamal Square area of the city centre.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google / Web Notes:</strong> Exact aggregate Google rating was not returned in search snippets; directory listings show modest, mixed feedback for casual budget dining near Rajkamal Square.</p>
+          <span class="raid-note">Food Dept / FDA Raid: No public raid report found for this venue.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Area:</strong> Rajkamal Square</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="item" data-type="restaurant" data-raid="true">
+      <div class="thumb">
+        <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Cdefs%3E%3ClinearGradient id='g5' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23431407'/%3E%3Cstop offset='55%25' stop-color='%239a3412'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='450' fill='url(%23g5)'/%3E%3Cpolygon points='400,85 452,185 348,185' fill='none' stroke='%23fdba74' stroke-width='5'/%3E%3Ctext x='400' y='168' font-family='Inter,Arial,sans-serif' font-size='44' font-weight='700' fill='%23fed7aa' text-anchor='middle'%3E!%3C/text%3E%3Crect x='95' y='235' width='610' height='145' rx='12' fill='%230f172a' opacity='0.6'/%3E%3Ctext x='400' y='298' font-family='Inter,Arial,sans-serif' font-size='28' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EHotel Roshni %26amp%3B Sweets%3C/text%3E%3Ctext x='400' y='336' font-family='Inter,Arial,sans-serif' font-size='17' fill='%23fed7aa' text-anchor='middle'%3EPanchavati, Amravati %C2%B7 FDA Action Reported%3C/text%3E%3C/svg%3E" alt="Hotel Roshni &amp; Sweets" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Restaurant &middot; Past FDA Raid</span>
+        <h2>Hotel Roshni &amp; Sweets</h2>
+        <p class="meta">Panchavati area, Amravati &middot; Public Enforcement Record</p>
+        <p class="desc">Eatery and sweets establishment in the Panchavati area of Amravati featured in local FDA food-safety enforcement reports.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google / Web Notes:</strong> Exact aggregate Google rating was not returned in search snippets; check Google Maps and current local status before visiting.</p>
+          <span class="raid-alert">Food Dept / FDA Raid (Aug 2026): Reportedly inspected/raided by the Food and Drug Administration in Panchavati, Amravati over unhygienic conditions and poor utensil cleanliness, with license suspension/cancellation reported in local news.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Area:</strong> Panchavati, Amravati</li>
+          <li><strong>Record Type:</strong> Past FDA inspection / enforcement action</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="item" data-type="restaurant" data-raid="true">
+      <div class="thumb">
+        <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Cdefs%3E%3ClinearGradient id='g6' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23450a0a'/%3E%3Cstop offset='55%25' stop-color='%239a3412'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='450' fill='url(%23g6)'/%3E%3Cpolygon points='400,85 452,185 348,185' fill='none' stroke='%23fdba74' stroke-width='5'/%3E%3Ctext x='400' y='168' font-family='Inter,Arial,sans-serif' font-size='44' font-weight='700' fill='%23fed7aa' text-anchor='middle'%3E!%3C/text%3E%3Crect x='95' y='235' width='610' height='145' rx='12' fill='%230f172a' opacity='0.6'/%3E%3Ctext x='400' y='298' font-family='Inter,Arial,sans-serif' font-size='28' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EAmravati Darbar%3C/text%3E%3Ctext x='400' y='336' font-family='Inter,Arial,sans-serif' font-size='17' fill='%23fed7aa' text-anchor='middle'%3EAmravati %C2%B7 FDA Operations Order Reported%3C/text%3E%3C/svg%3E" alt="Amravati Darbar" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Restaurant &middot; Past FDA Raid</span>
+        <h2>Amravati Darbar</h2>
+        <p class="meta">Amravati, Maharashtra &middot; Public Enforcement Record</p>
+        <p class="desc">Restaurant in Amravati covered in regional FDA food-safety enforcement reporting.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google / Web Notes:</strong> Exact aggregate Google rating and full street address were not returned in search snippets; verify current operational status before visiting.</p>
+          <span class="raid-alert">Food Dept / FDA Raid (Oct 2026): Reportedly ordered by FDA officials to cease operations with immediate effect following food-safety inspection violations in Amravati.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Area:</strong> Amravati</li>
+          <li><strong>Record Type:</strong> Past FDA inspection / cease-operations order</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- HOTELS -->
+
+    <article class="item" data-type="hotel">
+      <div class="thumb">
+        <img src="https://gos3.ibcdn.com/5360fb187dfc11ee80550a58a9feac02.jpg" alt="Hotel Grand Mehfil" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Hotel &middot; Premium</span>
+        <h2>Hotel Grand Mehfil</h2>
+        <p class="meta">Maltekdi, Amravati 444606</p>
+        <p class="desc">Full-service hotel with a cafe, a bar and a restaurant on site. Rooms are air-conditioned with a minibar, coffee maker and wake-up calls. Part of the Mehfil group.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google Rating:</strong> <strong>4.2 / 5</strong> (6.3K reviews on Google). Reviewers highlight spacious rooms, convenient location, and dining/breakfast options, while some mention maintenance, AC, or cleanliness complaints.</p>
+          <span class="raid-note">Food Dept / FDA Raid: No public raid report found for this venue.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Includes:</strong> AC rooms, minibar, cafe, bar, restaurant</li>
+          <li><strong>Phone:</strong> <a href="tel:+919765916688">+91 97659 16688</a></li>
+          <li><strong>Website:</strong> www.mehfilhotels.com</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="item" data-type="hotel">
+      <div class="thumb">
+        <img src="https://gos3.ibcdn.com/4e0d2e747d4b11e7bde50a4cef95d023.jpg" alt="Hotel VSM International" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Hotel &middot; Mid-range</span>
+        <h2>Hotel VSM International</h2>
+        <p class="meta">Amravati (exact street address not confirmed) &middot; Rating 7.0 / 10 (489 reviews, ixigo)</p>
+        <p class="desc">Well-reviewed city hotel listed near the Ekvira Devi temple area.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google / Web Notes:</strong> Exact aggregate Google rating was not returned in search snippets; travelers generally note convenient proximity to the railway station and bus stand alongside mixed comments on maintenance and service.</p>
+          <span class="raid-note">Food Dept / FDA Raid: No public raid report found for this venue.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Area:</strong> Near Ekvira Devi temple</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="item" data-type="hotel">
+      <div class="thumb">
+        <img src="https://cf.bstatic.com/xdata/images/hotel/max1024x768/475635047.jpg?k=309f5aecb442d12cf3e0636a28a242d2223c4ea4cf961aea42aeead004fc3b55&o=" alt="Hotel Regency" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Hotel &middot; Mid-range</span>
+        <h2>Hotel Regency</h2>
+        <p class="meta">Near railway station and bus stand area, Amravati</p>
+        <p class="desc">Budget-to-mid hotel close to the main transport hubs, about 3.9 km from Rahatgaon.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google Rating:</strong> <strong>4.0 / 5</strong> (1.0K reviews on Google). Guests appreciate the central location near transport hubs, breakfast, and room service, with occasional remarks on bathrooms or staff service.</p>
+          <span class="raid-note">Food Dept / FDA Raid: No public raid report found for this venue.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Area:</strong> Station and bus stand</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="item" data-type="hotel">
+      <div class="thumb">
+        <img src="https://ak-d.tripcdn.com/images/0222212000clzorymE9A0_R_960_660_R5_D.jpg" alt="Hotel Ramgiri International" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Hotel &middot; Budget</span>
+        <h2>Hotel Ramgiri International</h2>
+        <p class="meta">Near Amravati railway station and bus stand</p>
+        <p class="desc">Two-bed AC and non-AC rooms about 600 m from the bus stand, with in-house vegetarian dining.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google Rating:</strong> <strong>3.9 / 5</strong> (1.4K reviews on Google). Reviewers frequently mention convenience near the station/bus stand, food, and budget pricing, with mixed notes on room upkeep.</p>
+          <span class="raid-note">Food Dept / FDA Raid: No public raid report found for this venue.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Rooms:</strong> AC and non-AC, two-bed</li>
+          <li><strong>Food:</strong> In-house vegetarian dining</li>
+          <li><strong>Phone:</strong> <a href="tel:+917212676724">+91 721 267 6724</a></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="item" data-type="hotel">
+      <div class="thumb">
+        <img src="https://gos3.ibcdn.com/e0858a407e4111e58f0a0015c5f4277e.jfif" alt="Hotel Indrapuri" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Hotel &middot; Budget</span>
+        <h2>Hotel Indrapuri</h2>
+        <p class="meta">Jayastam Square, behind Balaji Temple, Amravati 444601</p>
+        <p class="desc">Old-city hotel near Cotton Market Road with air-cooler rooms. Owner listed as Prabhash Agrawal.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google Rating:</strong> <strong>3.2 / 5</strong> (281 reviews on Google). While some note its low budget and central spot, many reviews point out room cleanliness, maintenance, and service issues.</p>
+          <span class="raid-note">Food Dept / FDA Raid: No public raid report found for this venue.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Rooms:</strong> Air-cooler rooms</li>
+          <li><strong>Area:</strong> Cotton Market Road</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- INNS -->
+
+    <article class="item" data-type="inn">
+      <div class="thumb">
+        <img src="https://cdn0.weddingwire.in/vendor/0093/3_2/1920/jpg/45254758-2108709582527296-7314419310422654976-n_15_150093.jpeg" alt="Hotel Mehfil Inn" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Inn &middot; Premium</span>
+        <h2>Hotel Mehfil Inn</h2>
+        <p class="meta">Camp Road, next to Dayasagar Hospital, Maltekdi, Amravati 444602 &middot; Rating 7.3 / 10 (43 reviews, Trip.com)</p>
+        <p class="desc">Flagship property of the Mehfil group, rated three stars. Has a banquet hall, business centre and gym, with room service, laundry and power backup. About 2 km from the railway station.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google / Web Notes:</strong> Listed around <strong>3.9 / 5</strong> on Google travel comparisons; exact Google review count was not returned in search snippets.</p>
+          <span class="raid-note">Food Dept / FDA Raid: No public raid report found for this venue.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Check-in:</strong> 14:00</li>
+          <li><strong>Check-out:</strong> 12:00</li>
+          <li><strong>Includes:</strong> Wi-Fi, gym, banquet, room service</li>
+          <li><strong>Phone:</strong> <a href="tel:+917212666660">+91 72126 66660</a></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="item" data-type="inn">
+      <div class="thumb">
+        <img src="https://rukmini-ct.flixcart.com/w_2048%2Cf_auto%2Cq_auto/ct-hotel-images/places/hotels/cms/2878/2878038/images/image_2878038_a0151681-1cc5-4134-811c-6e8e4662bbe2.jpeg" alt="Gouri Inn" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Inn &middot; Mid-range</span>
+        <h2>Gouri Inn</h2>
+        <p class="meta">NH6, Rahatgaon, New Bypass Nagpur Road, Amravati 444603 &middot; Rating 5.8 to 7.8 / 10 depending on site</p>
+        <p class="desc">Three-star inn on the Nagpur bypass with 56 rooms, a lift, room service and 24-hour front desk. Rates seen on booking sites start around 2,100 to 2,500 per night.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google Rating:</strong> <strong>4.1 / 5</strong> on Google. Reviewers often highlight food, staff helpfulness, and highway access, with occasional comments on room cleanliness or kitchen consistency.</p>
+          <span class="raid-note">Food Dept / FDA Raid: No public raid report found for this venue.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Rooms:</strong> 56</li>
+          <li><strong>From:</strong> About 2,200 per night (varies by site)</li>
+          <li><strong>Includes:</strong> Room service, 24-hour desk, lift</li>
+          <li><strong>Phone:</strong> <a href="tel:+917212669055">+91 721 266 9055</a></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="item" data-type="inn">
+      <div class="thumb">
+        <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Cdefs%3E%3ClinearGradient id='g3' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e293b'/%3E%3Cstop offset='55%25' stop-color='%23334155'/%3E%3Cstop offset='100%25' stop-color='%230f766e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='450' fill='url(%23g3)'/%3E%3Crect x='315' y='95' width='170' height='95' rx='10' fill='none' stroke='%235eead4' stroke-width='5'/%3E%3Cpath d='M340 165 v-35 h120 v35 M355 130 v-18 h40 v18 M405 130 v-18 h40 v18' stroke='%235eead4' stroke-width='4' fill='none'/%3E%3Crect x='95' y='235' width='610' height='145' rx='12' fill='%230f172a' opacity='0.55'/%3E%3Ctext x='400' y='298' font-family='Inter,Arial,sans-serif' font-size='28' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EKohinoor Bar Restaurant %26amp%3B Lodging%3C/text%3E%3Ctext x='400' y='336' font-family='Inter,Arial,sans-serif' font-size='17' fill='%2399f6e4' text-anchor='middle'%3EMIDC Old Bypass Road %C2%B7 Amravati%3C/text%3E%3C/svg%3E" alt="Kohinoor Bar Restaurant &amp; Lodging" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Inn &middot; Budget</span>
+        <h2>Kohinoor Bar Restaurant &amp; Lodging</h2>
+        <p class="meta">Plot 7, Amravati Old Bypass Road, MIDC, Amravati 444607</p>
+        <p class="desc">Roadside lodging with a bar and restaurant attached, on the old bypass near the MIDC area.</p>
+        <section class="review-box" aria-label="Google reviews and food inspection">
+          <h3>Google Reviews &amp; Inspection</h3>
+          <p><strong>Google / Web Notes:</strong> Exact aggregate Google rating was not returned in search snippets; directory listings describe it as a straightforward MIDC bypass bar-and-lodging stop with limited public review volume.</p>
+          <span class="raid-note">Food Dept / FDA Raid: No public raid report found for this venue.</span>
+        </section>
+        <ul class="details">
+          <li><strong>Includes:</strong> Lodging and boarding, bar, restaurant</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- EMERGENCY & ESSENTIAL HELPLINES -->
+
+    <article class="item emergency-card" data-type="emergency">
+      <div class="thumb">
+        <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Cdefs%3E%3ClinearGradient id='g4' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237f1d1d'/%3E%3Cstop offset='55%25' stop-color='%23b91c1c'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='450' fill='url(%23g4)'/%3E%3Crect x='375' y='85' width='50' height='120' rx='6' fill='%23ffffff'/%3E%3Crect x='340' y='120' width='120' height='50' rx='6' fill='%23ffffff'/%3E%3Crect x='95' y='235' width='610' height='145' rx='12' fill='%230f172a' opacity='0.6'/%3E%3Ctext x='400' y='298' font-family='Inter,Arial,sans-serif' font-size='29' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EAmravati Emergency Helplines%3C/text%3E%3Ctext x='400' y='336' font-family='Inter,Arial,sans-serif' font-size='17' fill='%23fecaca' text-anchor='middle'%3EPolice %C2%B7 Fire Brigade %C2%B7 Ambulance %C2%B7 Civic Support%3C/text%3E%3C/svg%3E" alt="Amravati Emergency Helplines" loading="lazy">
+      </div>
+      <div>
+        <span class="type">Emergency &middot; 24x7 Directory</span>
+        <h2>Amravati Emergency &amp; Essential Helplines</h2>
+        <p class="meta">District Amravati, Maharashtra &middot; Official Public Helpline Numbers</p>
+        <p class="desc">Quick-dial emergency contacts for residents and visitors staying or dining in Amravati.</p>
+        <ul class="details">
+          <li><strong>Police Control Room:</strong> <a href="tel:100">100</a> / <a href="tel:112">112</a> &middot; City Police: <a href="tel:+917212551000">0721-2551000</a></li>
+          <li><strong>Fire Brigade:</strong> <a href="tel:101">101</a> &middot; Badnera Fire Station: <a href="tel:+917212681273">0721-2681273</a></li>
+          <li><strong>Ambulance:</strong> <a href="tel:102">102</a> / <a href="tel:108">108</a></li>
+          <li><strong>District Collector Control Room:</strong> <a href="tel:1077">1077</a> / <a href="tel:+917212662025">0721-2662025</a></li>
+          <li><strong>Women &amp; Child Helplines:</strong> Women <a href="tel:1091">1091</a> / <a href="tel:103">103</a> &middot; Child <a href="tel:1098">1098</a></li>
+          <li><strong>National Highway Emergency:</strong> <a href="tel:1033">1033</a></li>
+          <li><strong>Irwin Govt. Hospital &amp; Blood Bank:</strong> <a href="tel:+917212663337">0721-2663337</a></li>
+          <li><strong>Railway &amp; ST Bus Enquiry:</strong> Railway <a href="tel:139">139</a> &middot; ST Bus <a href="tel:+917212663221">0721-2663221</a></li>
+        </ul>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    Tiers (Premium, Mid-range, Budget) are our own grouping. Review summaries reflect publicly indexed snippets, and food-inspection notes reflect public raid reports at the time of lookup. Please call to confirm details before visiting.
+  </div>
+</footer>
+
+</body>
+</html>
